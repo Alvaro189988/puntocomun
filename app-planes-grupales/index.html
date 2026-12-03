@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PuntoComún — Conecta en grupo por tus gustos en tu ciudad</title>
+  <link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+
+  <!-- PANTALLA 1: INICIO DE SESIÓN / REGISTRO AUTENTICADO -->
+  <section id="vistaAuth" class="auth-wrapper">
+    <div class="auth-card">
+      <span class="brand-badge">PuntoComún · Acceso y Autenticación</span>
+      <h1>Inicia sesión para conectar</h1>
+      <p>Primero autentica tu cuenta para conocer personas en grupo por tus gustos en tu ciudad. Sin citas 1 a 1.</p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab activa" id="tabBtnLogin">Iniciar sesión</button>
+        <button type="button" class="auth-tab" id="tabBtnRegistro">Crear cuenta</button>
+      </div>
+
+      <div id="authError" class="alerta-error oculto"></div>
+
+      <form id="formLogin">
+        <div class="campo">
+          <label for="loginEmail">Correo electrónico</label>
+          <input id="loginEmail" type="email" autocomplete="email" required placeholder="tu@correo.com" />
+        </div>
+        <div class="campo">
+          <label for="loginPassword">Contraseña</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Tu contraseña" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 8px;">
+          Iniciar sesión
+        </button>
+        <div style="text-align: center; margin-top: 12px;">
+          <a href="#" id="linkOlvidePass" style="font-size: 0.88rem; color: var(--primary); text-decoration: none; font-weight: 600;">
+            ¿Olvidaste tu contraseña?
+          </a>
+        </div>
+      </form>
+
+      <form id="formRegistro" class="oculto">
+        <div class="campo">
+          <label for="regNombre">Tu nombre o apodo</label>
+          <input id="regNombre" required placeholder="Ej. Álvaro" />
+        </div>
+        <div class="campo">
+          <label for="regEmail">Correo electrónico</label>
+          <input id="regEmail" type="email" autocomplete="email" required placeholder="tu@correo.com" />
+        </div>
+        <div class="campo">
+          <label for="regPassword">Crea una contraseña (mín. 6 caracteres)</label>
+          <input id="regPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="••••••••" />
+        </div>
+        <div class="campo">
+          <label for="regCiudad">Tu ciudad</label>
+          <input id="regCiudad" required placeholder="Ej. Trujillo / Piura / Lima" />
+        </div>
+        <div class="campo">
+          <label>Elige al menos 3 intereses</label>
+          <div class="grid-gustos" id="contenedorGustosRegistro">
+            <button type="button" class="tag-gusto seleccionado" data-gusto="Música">Música</button>
+            <button type="button" class="tag-gusto seleccionado" data-gusto="Gaming">Gaming</button>
+            <button type="button" class="tag-gusto seleccionado" data-gusto="Deportes">Deportes</button>
+            <button type="button" class="tag-gusto" data-gusto="Juegos de mesa">Juegos de mesa</button>
+            <button type="button" class="tag-gusto" data-gusto="Cine y series">Cine y series</button>
+            <button type="button" class="tag-gusto" data-gusto="Lectura y café">Lectura y café</button>
+            <button type="button" class="tag-gusto" data-gusto="Senderismo">Senderismo</button>
+            <button type="button" class="tag-gusto" data-gusto="Tecnología">Tecnología</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 10px;">
+          Crear cuenta y continuar
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PANTALLA 1.5: PRESENTACIÓN DE BIENVENIDA (ONBOARDING) -->
+  <section id="vistaPresentacion" class="auth-wrapper oculto">
+    <div class="auth-card" style="max-width: 480px;">
+      <span class="brand-badge">Paso final · Tu presentación</span>
+      <h1>Preséntate al grupo</h1>
+      <p>Cuéntanos un poco sobre ti para generar confianza al coordinar planes. Tu fecha de nacimiento solo se usa para verificar tu edad y <strong>no se guarda</strong>.</p>
+
+      <div id="presentacionError" class="alerta-error oculto"></div>
+
+      <form id="formPresentacion">
+        <div class="avatar-upload-box">
+          <div class="avatar-circle avatar-lg" id="presAvatarPreview">U</div>
+          <div style="flex:1;">
+            <label for="presFotoInput" class="btn btn-secondary" style="margin-bottom:4px; cursor:pointer;">
+              Subir foto de perfil (opcional)
+            </label>
+            <input id="presFotoInput" type="file" accept="image/*" class="oculto" />
+            <p style="margin:0; font-size:0.78rem; color:var(--muted);">JPG o PNG. Si no subes una, usaremos tu inicial.</p>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div class="campo">
+            <label for="presFechaNac">Fecha de nacimiento *</label>
+            <input id="presFechaNac" type="date" required />
+          </div>
+          <div class="campo">
+            <label for="presGenero">Género *</label>
+            <select id="presGenero" required>
+              <option value="">Selecciona...</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Femenino">Femenino</option>
+              <option value="No binario">No binario</option>
+              <option value="Prefiero no decirlo">Prefiero no decirlo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="presOcupacion">¿A qué te dedicas? *</label>
+          <input id="presOcupacion" required placeholder="Ej. Estudiante universitario / Diseñador / Ingeniero..." />
+        </div>
+
+        <div class="campo">
+          <label for="presBio">Breve descripción sobre ti *</label>
+          <textarea id="presBio" rows="3" maxlength="220" required placeholder="Ej. Me gusta ir al cine, probar cafés nuevos y salir en grupo los fines de semana."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 6px;">
+          Guardar presentación y entrar
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: APLICACIÓN PRINCIPAL -->
+  <div id="vistaApp" class="oculto">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2>PuntoComún</h2>
+        <span id="headerCiudad">Cargando ciudad...</span>
+      </div>
+      <button class="btn btn-primary" id="btnAbrirCrear">+ Crear plan</button>
+    </header>
+
+    <main class="app-shell">
+      <section id="tabExplorar" class="contenedor">
+        <div class="buscador-box">
+          <input id="inputBuscar" type="search" placeholder="Buscar por actividad, lugar o palabra clave..." />
+        </div>
+        <div class="filtros" id="filtrosExplorar"></div>
+        <div id="listaExplorar"></div>
+      </section>
+
+      <section id="tabMisPlanes" class="contenedor oculto">
+        <h3 style="margin-bottom: 12px;">Tus grupos activos</h3>
+        <div id="listaMisPlanes"></div>
+      </section>
+
+      <section id="tabPerfil" class="contenedor oculto">
+        <div class="card">
+          <div class="perfil-header">
+            <div class="avatar-circle avatar-lg" id="perfilInicial">U</div>
+            <div style="flex:1; min-width:0;">
+              <h3 id="perfilNombre" style="margin-bottom:2px;">Usuario</h3>
+              <p id="perfilMeta" style="margin:0 0 3px; font-size:0.84rem; color:var(--primary); font-weight:600;"></p>
+              <p id="perfilEmail" style="margin:0 0 2px; font-size:0.8rem; color:var(--muted);">correo@ejemplo.com</p>
+              <p id="perfilCiudad" style="margin:0; font-size:0.84rem;">Ciudad · Cuenta autenticada ✓</p>
+            </div>
+          </div>
+
+          <div class="bio-box" id="perfilBioBox">
+            <strong style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:3px;">Sobre mí</strong>
+            <p id="perfilBioTexto" style="margin:0; font-size:0.88rem; color:var(--text);"></p>
+          </div>
+
+          <div style="margin-bottom: 12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <label for="perfilFotoInput" class="btn btn-secondary" style="cursor:pointer;">
+              Cambiar foto de perfil
+            </label>
+            <input id="perfilFotoInput" type="file" accept="image/*" class="oculto" />
+            <button type="button" class="btn btn-secondary" id="btnEditarPerfilBio">Editar presentación</button>
+          </div>
+
+          <!-- Formulario rápido para editar presentación desde Mi Perfil -->
+          <form id="formEditarPerfil" class="oculto" style="background:var(--bg); padding:12px; border-radius:12px; margin-bottom:14px;">
+            <div class="campo">
+              <label for="editPerfilOcupacion">¿A qué te dedicas?</label>
+              <input id="editPerfilOcupacion" required />
+            </div>
+            <div class="campo">
+              <label for="editPerfilGenero">Género</label>
+              <select id="editPerfilGenero">
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+                <option value="No binario">No binario</option>
+                <option value="Prefiero no decirlo">Prefiero no decirlo</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="editPerfilBio">Descripción / biografía</label>
+              <textarea id="editPerfilBio" rows="2" maxlength="220" required></textarea>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" id="btnCancelarEditarPerfil">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+          </form>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <strong id="statUnidos">0</strong>
+              <span>Grupos unidos</span>
+            </div>
+            <div class="stat-box">
+              <strong id="statCreados">0</strong>
+              <span>Planes creados</span>
+            </div>
+            <div class="stat-box">
+              <strong id="statGustos">0</strong>
+              <span>Intereses</span>
+            </div>
+          </div>
+
+          <div class="campo" style="margin-top:14px;">
+            <label>Tus gustos (haz clic para activar o desactivar)</label>
+            <div class="grid-gustos" id="contenedorGustosPerfil"></div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-danger" id="btnCerrarSesion">Cerrar sesión</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-item activo" data-tab="tabExplorar">Explorar</button>
+        <button class="nav-item" data-tab="tabMisPlanes">Mis planes</button>
+        <button class="nav-item" data-tab="tabPerfil">Mi perfil</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: CONFIGURAR / EDITAR PLAN -->
+  <div class="modal-backdrop" id="modalConfigPlanBackdrop">
+    <div class="modal">
+      <h3 id="configPlanTitulo">Configurar plan</h3>
+      <p id="configPlanSubtitulo" style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+        Eres la primera persona en entrar a este grupo. Define los datos del encuentro para que los demás se sumen.
+      </p>
+      <form id="formConfigPlan">
+        <div class="campo" id="campoCfgTitulo">
+          <label for="cfgTitulo">Título de la actividad</label>
+          <input id="cfgTitulo" required placeholder="Ej. Tarde de guitarra y composición" />
+        </div>
+        <div class="campo">
+          <label for="cfgDepartamento">Departamento</label>
+          <input id="cfgDepartamento" required placeholder="Ej. Lima, Piura, La Libertad, Arequipa..." />
+        </div>
+        <div class="campo">
+          <label for="cfgZona">Zona / Distrito</label>
+          <input id="cfgZona" required placeholder="Ej. Miraflores, Centro, Yanahuara..." />
+        </div>
+        <div class="campo">
+          <label for="cfgLugar">Nombre del lugar del plan</label>
+          <input id="cfgLugar" required placeholder="Ej. Cineplanet / Karaoke X / Campo Y / Playa Z" />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div class="campo">
+            <label for="cfgFecha">Fecha</label>
+            <input id="cfgFecha" type="date" required />
+          </div>
+          <div class="campo">
+            <label for="cfgHora">Hora</label>
+            <input id="cfgHora" type="time" required />
+          </div>
+        </div>
+        <div class="campo" id="campoCfgCupo">
+          <label for="cfgCupo">Cupo máximo del grupo (3 a 15 personas)</label>
+          <input id="cfgCupo" type="number" min="3" max="15" value="8" required />
+        </div>
+        <div class="campo">
+          <label for="cfgDesc">Detalles o indicaciones adicionales</label>
+          <textarea id="cfgDesc" rows="2" placeholder="Ej. Nos vemos en la boletería o entrada principal..."></textarea>
+        </div>
+        <div class="modal-acciones">
+          <button type="button" class="btn btn-secondary" id="btnCerrarConfigPlan">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitConfigPlan">Guardar y unirme</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREAR PLAN -->
+  <div class="modal-backdrop" id="modalCrearBackdrop">
+    <div class="modal">
+      <h3>Crear nuevo plan grupal</h3>
+      <form id="formCrearPlan">
+        <div class="campo">
+          <label for="planTitulo">Título de la actividad</label>
+          <input id="planTitulo" required placeholder="Ej. Tarde de guitarra y composición" />
+        </div>
+        <div class="campo">
+          <label for="planInteres">Categoría / Interés</label>
+          <select id="planInteres"></select>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div class="campo">
+            <label for="planDepartamento">Departamento</label>
+            <input id="planDepartamento" required placeholder="Ej. Lima / Piura" />
+          </div>
+          <div class="campo">
+            <label for="planZona">Zona / Distrito</label>
+            <input id="planZona" required placeholder="Ej. Miraflores / Centro" />
+          </div>
+        </div>
+        <div class="campo">
+          <label for="planLugar">Punto de encuentro (lugar público)</label>
+          <input id="planLugar" required placeholder="Ej. Plaza principal / Café del centro" />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div class="campo">
+            <label for="planFecha">Fecha</label>
+            <input id="planFecha" type="date" required />
+          </div>
+          <div class="campo">
+            <label for="planHora">Hora</label>
+            <input id="planHora" type="time" required />
+          </div>
+        </div>
+        <div class="campo">
+          <label for="planCupo">Cupo máximo del grupo (3 a 15 personas)</label>
+          <input id="planCupo" type="number" min="3" max="15" value="6" required />
+        </div>
+        <div class="campo">
+          <label for="planDesc">Descripción y reglas del grupo</label>
+          <textarea id="planDesc" rows="2" placeholder="Describe el plan, nivel o qué deben llevar..."></textarea>
+        </div>
+        <div class="modal-acciones">
+          <button type="button" class="btn btn-secondary" id="btnCerrarCrear">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Publicar plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHAT GRUPAL -->
+  <div class="modal-backdrop" id="modalChatBackdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+        <h3 id="chatTitulo" style="margin:0;">Chat del grupo</h3>
+        <button class="btn btn-secondary" id="btnCerrarChat" style="padding:6px 10px;">Cerrar</button>
+      </div>
+      <div class="chat-resumen-fijo" id="chatResumenEncuentro"></div>
+      <div class="miembros-box" id="chatMiembros"></div>
+      <div class="chat-mensajes" id="chatMensajes"></div>
+      <div class="chat-rapidos" id="chatMensajesRapidos">
+        <button type="button" class="chip-rapido" data-msg="¡Ya llegué al punto de encuentro!">Ya llegué</button>
+        <button type="button" class="chip-rapido" data-msg="Voy en camino, llego en unos minutos.">Voy en camino</button>
+        <button type="button" class="chip-rapido" data-msg="¿Nos vemos en la entrada principal?">¿Entrada principal?</button>
+      </div>
+      <form class="chat-form" id="formChat">
+        <input id="inputMensaje" placeholder="Escribe un mensaje al grupo..." required autocomplete="off" />
+        <button type="submit" class="btn btn-primary">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECUPERAR CONTRASEÑA -->
+  <div id="modalRecuperar" class="modal-backdrop oculto">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+        <h3 style="margin:0;">Recuperar contraseña</h3>
+        <button type="button" class="btn btn-secondary" id="cerrarRecuperar" style="padding:6px 10px;">&times;</button>
+      </div>
+      <p id="mensajeRecuperacion" style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;"></p>
+
+      <form id="formPasoEmail">
+        <div class="campo">
+          <label for="recEmail">Correo electrónico registrado</label>
+          <input type="email" id="recEmail" placeholder="tu@correo.com" autocomplete="email" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Enviar código</button>
+      </form>
+
+      <form id="formPasoCodigo" class="oculto">
+        <div class="campo">
+          <label for="recCodigo">Código de 6 dígitos</label>
+          <input type="text" id="recCodigo" placeholder="123456" maxlength="6" autocomplete="one-time-code" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Verificar código</button>
+      </form>
+
+      <form id="formPasoNuevaPass" class="oculto">
+        <div class="campo">
+          <label for="recNuevaPass">Nueva contraseña</label>
+          <input type="password" id="recNuevaPass" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="new-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Guardar contraseña</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    emailjs.init({ publicKey: "iQYk1Gq0JwWNBBEM4" });
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
