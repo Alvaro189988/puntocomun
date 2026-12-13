@@ -1,6 +1,18 @@
 import { supabase } from "./supabaseClient.js";
 import { estado, estaUnido, esCreador, LISTA_INTERESES } from "./estado.js";
 
+function esUrlSegura(url) {
+  return typeof url === "string" && /^https?:\/\//i.test(url.trim());
+}
+
+export function renderAvatarHtml(nombre, fotoUrl = "", tamanoPx = 28) {
+  const inicial = (nombre || "?").replace(" (Org.)", "").trim().charAt(0).toUpperCase() || "?";
+  if (esUrlSegura(fotoUrl)) {
+    return `<span class="avatar-circle" style="width:${tamanoPx}px;height:${tamanoPx}px;min-width:${tamanoPx}px;font-size:${Math.round(tamanoPx * 0.42)}px;display:inline-flex;vertical-align:middle;"><img src="${fotoUrl}" alt="Foto de ${inicial}" /></span>`;
+  }
+  return `<span class="avatar-circle" style="width:${tamanoPx}px;height:${tamanoPx}px;min-width:${tamanoPx}px;font-size:${Math.round(tamanoPx * 0.42)}px;display:inline-flex;vertical-align:middle;">${inicial}</span>`;
+}
+
 export function comprimirImagenArchivo(file, maxSize = 240) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -91,7 +103,6 @@ export async function subirFotoPerfil(file, userId) {
   const { data } = supabase.storage.from("avatars").getPublicUrl(filePath);
   const publicUrl = `${data.publicUrl}?t=${Date.now()}`;
 
-  // Si tu columna en 'profiles' se llama 'foto' en vez de 'foto_url', cámbiala aquí
   const { error: updateError } = await supabase
     .from("profiles")
     .update({ foto_url: publicUrl })
