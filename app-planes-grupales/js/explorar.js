@@ -1,4 +1,5 @@
-import { estado, formatearFecha, estaUnido, esCreador, LISTA_INTERESES } from "./estado.js";
+import { estado, formatearFecha, estaUnido, esCreador, obtenerFotoPorNombre, LISTA_INTERESES } from "./estado.js";
+import { renderAvatarHtml } from "./perfil.js";
 
 function obtenerCupoMax(plan) {
   return plan.cupo_max ?? plan.cupoMax ?? 8;
@@ -30,6 +31,13 @@ export function crearTarjetaPlan(plan, handlers) {
   const coincideGusto = estado.usuario?.gustos?.includes(plan.interes);
   const estaAbiertoSinConfig = esPorDefinir(plan) && plan.miembros.length === 0;
 
+  const organizadorNombre = obtenerOrganizador(plan);
+  const fotoOrg = obtenerFotoPorNombre(organizadorNombre);
+
+  const avataresMiembros = (plan.miembros || [])
+    .map((m) => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:8px;margin-top:4px;">${renderAvatarHtml(m, obtenerFotoPorNombre(m), 22)}<span>${m}</span></span>`)
+    .join("");
+
   const badgeEstado = estaAbiertoSinConfig
     ? `<span class="pill-estado-abierto">Abierto · ${plan.miembros.length}/${cupoMax}</span>`
     : `<span class="pill-estado-activo">Por concretar</span>`;
@@ -54,7 +62,11 @@ export function crearTarjetaPlan(plan, handlers) {
     <p>${plan.descripcion}</p>
     <div class="meta-grid">
       <div><strong>Lugar / Zona:</strong> ${ubicacionTexto}</div>
-      <div><strong>Organiza:</strong> ${obtenerOrganizador(plan)} · <strong>Cupo:</strong> ${plan.miembros.length}/${cupoMax} personas</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        ${renderAvatarHtml(organizadorNombre, fotoOrg, 24)}
+        <span><strong>Organiza:</strong> ${organizadorNombre} · <strong>Cupo:</strong> ${plan.miembros.length}/${cupoMax} personas</span>
+      </div>
+      ${plan.miembros.length > 0 ? `<div style="grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;">${avataresMiembros}</div>` : ""}
     </div>
     <div class="card-footer">
       <span class="cupos-info">${lleno ? "Grupo lleno" : `${cupoMax - plan.miembros.length} cupos disponibles`}</span>
