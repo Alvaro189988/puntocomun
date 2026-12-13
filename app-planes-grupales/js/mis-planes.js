@@ -1,6 +1,7 @@
 import { supabase } from "./supabaseClient.js";
-import { estado, estaUnido, formatearFecha, LISTA_INTERESES } from "./estado.js";
+import { estado, estaUnido, formatearFecha, obtenerFotoPorNombre, LISTA_INTERESES } from "./estado.js";
 import { crearTarjetaPlan } from "./explorar.js";
+import { renderAvatarHtml } from "./perfil.js";
 
 let mensajesRapidosConectados = false;
 
@@ -85,19 +86,24 @@ export function abrirChat(id) {
       ? `${plan.lugar} · ${plan.zona ? `${plan.zona}, ` : ""}${plan.departamento}`
       : plan.lugar;
 
+  const miembrosConAvatar = plan.miembros
+    .map((m) => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:8px;margin-top:3px;">${renderAvatarHtml(m, obtenerFotoPorNombre(m), 20)}<span>${m}</span></span>`)
+    .join("");
+
   document.getElementById("chatTitulo").textContent = plan.titulo;
   document.getElementById("chatResumenEncuentro").innerHTML =
     `<strong>Encuentro:</strong> ${ubicacion}<br><strong>Fecha y hora:</strong> ${formatearFecha(plan.fecha, plan.hora)}`;
   document.getElementById("chatMiembros").innerHTML =
-    `<strong>Integrantes (${plan.miembros.length}/${cupoMax}):</strong> ${plan.miembros.join(", ")}`;
+    `<strong>Integrantes (${plan.miembros.length}/${cupoMax}):</strong> <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;">${miembrosConAvatar}</span>`;
 
   const box = document.getElementById("chatMensajes");
   box.innerHTML = "";
   plan.mensajes.forEach((m) => {
     const div = document.createElement("div");
     const esMio = m.autor === estado.usuario.nombre || m.propio;
+    const fotoAutor = obtenerFotoPorNombre(m.autor);
     div.className = `msg ${esMio ? "propio" : ""}`;
-    div.innerHTML = `<div class="msg-autor">${m.autor}</div><div>${m.texto}</div>`;
+    div.innerHTML = `<div class="msg-autor" style="display:flex;align-items:center;gap:5px;">${renderAvatarHtml(m.autor, fotoAutor, 18)}<span>${m.autor}</span></div><div>${m.texto}</div>`;
     box.appendChild(div);
   });
 
