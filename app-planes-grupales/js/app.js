@@ -2,6 +2,7 @@ import { supabase } from "./supabaseClient.js";
 import {
   estado,
   cargarPerfilActual,
+  cargarPerfilesPublicos,
   cargarPlanesDesdeSupabase,
   iniciarSesionSupabase,
   registrarUsuarioSupabase,
@@ -14,7 +15,7 @@ import { renderPerfil, comprimirImagenArchivo, subirFotoPerfil, pintarAvatar } f
 
 let gustosTemp = ["Música", "Gaming", "Deportes"];
 let planPendienteConfigId = null;
-let modoModalPlan = "configurar"; // "configurar" (primer integrante) | "editar" (organizador)
+let modoModalPlan = "configurar";
 let fotoPresentacionTemp = "";
 
 const PLANTILLAS_PLANES_FIJOS = {
@@ -327,7 +328,7 @@ formConfigPlan?.addEventListener("submit", async (e) => {
   if (planActualizado) {
     await guardarPlanEnSupabase(planActualizado);
   }
-  refrescarVistas();
+  await refrescarVistas();
 });
 
 const handlersPlanes = {
@@ -390,7 +391,7 @@ const handlersPlanes = {
     if (planModificado) {
       await guardarPlanEnSupabase(planModificado);
     }
-    refrescarVistas();
+    await refrescarVistas();
   },
   onEditar: (id) => {
     if (!estado.usuario) return;
@@ -408,19 +409,20 @@ const handlersPlanes = {
         return;
       }
       await reiniciarPlanFijo(id);
-      refrescarVistas();
+      await refrescarVistas();
       return;
     }
 
     if (!confirm("¿Confirmar que el plan ya se concretó? Se eliminará de los planes activos.")) return;
     estado.planes = estado.planes.filter((p) => p.id !== id);
     await eliminarPlanEnSupabase(id);
-    refrescarVistas();
+    await refrescarVistas();
   },
   onAbrirChat: (id) => abrirChat(id)
 };
 
-function refrescarVistas() {
+async function refrescarVistas() {
+  await cargarPerfilesPublicos();
   renderExplorar(handlersPlanes);
   renderMisPlanes(handlersPlanes);
   renderPerfil(() => renderExplorar(handlersPlanes));
@@ -469,6 +471,7 @@ async function iniciarApp() {
     return;
   }
 
+  await cargarPerfilesPublicos();
   await cargarPlanesDesdeSupabase();
 
   document.getElementById("vistaAuth").classList.add("oculto");
@@ -478,10 +481,9 @@ async function iniciarApp() {
 
   prepararSelectIntereses();
   renderFiltros(handlersPlanes);
-  refrescarVistas();
+  await refrescarVistas();
 }
 
-// --- EVENTOS PRESENTACIÓN DE BIENVENIDA ---
 document.getElementById("presFotoInput")?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -518,7 +520,6 @@ document.getElementById("formPresentacion")?.addEventListener("submit", async (e
   const ocupacion = document.getElementById("presOcupacion").value.trim();
   const bio = document.getElementById("presBio").value.trim();
 
-  // Guardamos solo la edad calculada y datos de presentación; la fecha de nacimiento NO se guarda
   const actualizaciones = {
     id: estado.usuario.id,
     nombre: estado.usuario.nombre,
@@ -546,13 +547,11 @@ document.getElementById("formPresentacion")?.addEventListener("submit", async (e
     perfilCompletado: true
   };
 
-  // Limpiamos el campo de fecha de nacimiento del DOM por privacidad
   document.getElementById("presFechaNac").value = "";
 
   await iniciarApp();
 });
 
-// --- EVENTOS EDICIÓN DE FOTO Y PRESENTACIÓN EN MI PERFIL ---
 document.getElementById("perfilFotoInput")?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file || !estado.usuario) return;
@@ -560,7 +559,7 @@ document.getElementById("perfilFotoInput")?.addEventListener("change", async (e)
     const nuevaFoto = await subirFotoPerfil(file, estado.usuario.id);
     estado.usuario.foto_url = nuevaFoto;
     estado.usuario.foto = nuevaFoto;
-    renderPerfil(() => renderExplorar(handlersPlanes));
+    await refrescarVistas();
   } catch (err) {
     console.error("Error actualizando foto de perfil:", err);
   }
@@ -736,7 +735,7 @@ document.getElementById("formCrearPlan").addEventListener("submit", async (e) =>
   modalCrear.classList.remove("abierto");
   estado.filtroActivo = "Todos";
   renderFiltros(handlersPlanes);
-  refrescarVistas();
+  await refrescarVistas();
 });
 
 const modalChat = document.getElementById("modalChatBackdrop");
