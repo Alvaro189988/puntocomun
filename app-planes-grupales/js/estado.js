@@ -87,6 +87,7 @@ export const PLANES_INICIALES = [
 export const estado = {
   sesion: null,
   usuario: null, // Perfil desde public.profiles + email de auth
+  perfilesPorNombre: {},
   planes: [...PLANES_INICIALES],
   filtroActivo: "Todos",
   textoBusqueda: "",
@@ -122,6 +123,37 @@ export async function cargarPerfilActual(authUser) {
   };
 
   return estado.usuario;
+}
+
+export async function cargarPerfilesPublicos() {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, nombre, foto_url, ocupacion, ciudad");
+
+  if (error) {
+    console.error("Error cargando perfiles públicos:", error);
+    return {};
+  }
+
+  const mapa = {};
+  (data || []).forEach((perf) => {
+    if (perf.nombre) {
+      mapa[perf.nombre.trim().toLowerCase()] = perf;
+    }
+  });
+
+  estado.perfilesPorNombre = mapa;
+  return mapa;
+}
+
+export function obtenerFotoPorNombre(nombreConOpcionalOrg) {
+  if (!nombreConOpcionalOrg) return "";
+  const limpio = nombreConOpcionalOrg.replace(" (Org.)", "").trim().toLowerCase();
+  if (estado.usuario && estado.usuario.nombre?.trim().toLowerCase() === limpio) {
+    return estado.usuario.foto_url || estado.usuario.foto || "";
+  }
+  const perfil = estado.perfilesPorNombre?.[limpio];
+  return perfil?.foto_url || "";
 }
 
 export async function cargarPlanesDesdeSupabase() {
@@ -179,7 +211,6 @@ export async function registrarUsuarioSupabase({ nombre, email, password, ciudad
     return { ok: false, mensaje: error.message || "No se pudo crear la cuenta." };
   }
 
-  // Si hay sesión inmediata (confirmación de email desactivada), creamos el perfil base
   if (data.user && data.session) {
     estado.sesion = data.session;
     const { error: errPerfil } = await supabase.from("profiles").upsert({
@@ -208,6 +239,7 @@ export async function cerrarSesionSupabase() {
   await supabase.auth.signOut();
   estado.sesion = null;
   estado.usuario = null;
+  estado.perfilesPorNombre = {};
   estado.planChatId = null;
 }
 
